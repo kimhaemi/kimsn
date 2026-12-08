@@ -59,9 +59,9 @@
     <div class="sub">기상 레이더 관측소 자료 수신 감시 · 장애 문자 알림 시스템</div>
   </div>
   <div class="meta">
-    작성일 <b>2026-11-19</b><br>
+    작성일 <b>2026-11-19</b> · 갱신 <b>2026-12-08</b><br>
     브랜치 <b>ver_java25</b> (원격 push 완료)<br>
-    기준 commit <b>b250e18</b> 이후 <b>37개</b> commit<br>로컬 테스트 완료 · push 후 갱신
+    기준 commit <b>b250e18</b> 이후 <b>40개</b> commit<br>로컬 테스트 완료 · 로그 영구 보관 반영
   </div>
 </header>
 
@@ -95,6 +95,7 @@
     <tr><td class="k">E</td><td>설정 파일(yml) 정리</td><td><span class="chip ok">완료</span></td><td>Boot 4에서 Daemon이 시작되지 않던 오류 1건 발견·수정, 설정 로딩 53/53</td></tr>
     <tr><td class="k">F</td><td>운영 실행 스크립트 JDK 25 적용</td><td><span class="chip ok">완료</span></td><td>25.0.5.1 미만 Java는 시작 차단. 스크립트 6개 × 7항목 FAIL 0</td></tr>
     <tr><td class="k">K</td><td>사용자 관리 관리자(ADMIN) 전용</td><td><span class="chip ok">완료</span></td><td>USER가 스스로 관리자 계정을 만들 수 있던 문제 차단. 실제 화면 확인</td></tr>
+    <tr><td class="k">L</td><td>로그 영구 보관 (자동 삭제 해제)</td><td><span class="chip ok">완료</span></td><td>log4j2 설정 3개에서 삭제 규칙 제거. 한 달치만 남던 문제 해결</td></tr>
     <tr><td class="k">배포</td><td>운영 서버 JDK 25 설치 → 순차 교체</td><td><span class="chip todo">미진행</span></td><td>운영 서버 필요. 절차·되돌리기 방법은 문서 8.5</td></tr>
   </table>
 </section>
@@ -147,6 +148,7 @@
       <tr><td>문자 발송 화면 저장 (가짜 번호)</td><td><span class="chip ok">통과</span> 저장 확인 후 삭제</td></tr>
       <tr><td>Daemon 테스트 모드 (가상 수집)</td><td><span class="chip ok">통과</span> 판정·문자 차단 정상</td></tr>
       <tr><td>open-in-view 끄고 화면 전체</td><td><span class="chip ok">통과</span></td></tr>
+      <tr><td>로그 보관 (분할 · 재시작 3회)</td><td><span class="chip ok">통과</span> 9000줄 모두 보관, 삭제 0</td></tr>
       <tr><td>기존 주석 보존 검사</td><td><span class="chip ok">사라진 주석 0건</span></td></tr>
     </table>
   </div>
@@ -160,6 +162,7 @@
       <li><b>문자 결과 화면 오류</b> — Thymeleaf 3.1 보안 제한으로 화면이 중간에 끊김(응답은 200이라 눈에 안 띔) → 표현식 수정</li>
       <li><b>위험한 테스트 예시</b> — 문서의 Daemon 테스트 설정대로 하면 나머지 관측소에 실제 SFTP 접속 → 예시 수정·경고 추가</li>
       <li><b>새로 발견한 평문 비밀번호</b> — 참고 SQL 파일 1개 (S3에 추가)</li>
+      <li><b>로그가 한 달만 남음</b> — 삭제 규칙(14일 + 최신 140개)과 하루 10개 제한 때문 → 규칙 제거, 무조건 보관</li>
       <li><b>문서 이력의 민감값</b> — 테스트 주소·계정 이름을 push 전에 Git 이력에서 제거</li>
     </ul>
   </div>
@@ -174,6 +177,7 @@
       <li><b>운영 DB 관리자 계정 확인</b> — ADMIN 1명 이상, 권한 빈 값 0건</li>
       <li><b>운영 서버 JDK 25.0.5.1 이상 설치</b> — 변경 이력에 CVE-2026-114938 포함 확인, 기존 JDK 11은 되돌리기용으로 보관</li>
       <li><b>순차 교체</b> — TDWR → SDR → SDR_B → RDR → RDR_B → 웹, 단계마다 한 주기 이상 관찰</li>
+      <li><b>로그 디스크 확인</b> — 로그를 지우지 않으므로 서버 공간을 주기적으로 점검. 서버 crontab·logrotate 삭제 여부 확인</li>
     </ul>
   </div>
   <div class="box">
