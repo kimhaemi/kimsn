@@ -83,7 +83,7 @@ case "$1" in
                                 else
                                 {
                                         cd $RADAR_HOME
-                                        nohup "$JAVA_BIN" $RADAR_DAEMON_TYPE -jar $RADAR_HOME/$RADAR_NAME_JAR >> "$RADAR_LOGS/$RADAR_TITLE.log" 2>&1 &   # /* Claude 주석 (2026-11-19): java → "$JAVA_BIN" (정해진 JDK로 실행) */
+                                        nohup "$JAVA_BIN" $RADAR_DAEMON_TYPE -jar $RADAR_HOME/$RADAR_NAME_JAR >> "$RADAR_LOGS/${RADAR_TITLE}_stdout.log" 2>&1 &   # /* Claude 주석 (2026-11-19): java → "$JAVA_BIN" (정해진 JDK로 실행) */ /* Claude 주석 (2026-12-08): 표준 출력은 _stdout.log로 분리 (Log4j 파일과 겹치지 않게) */
                                         echo "$radar_list $RADAR_TITLE Process Start-up."
                                 }
                                 fi
@@ -101,7 +101,8 @@ case "$1" in
                         else
                         {
                                 # cd $RADAR_HOME/$2
-                                nohup "$JAVA_BIN" $RADAR_DAEMON_TYPE -jar $RADAR_HOME/$RADAR_NAME_JAR >> "$RADAR_LOGS/$RADAR_TITLE.log" 2>&1 &   # /* Claude 주석 (2026-11-19): java → "$JAVA_BIN" (정해진 JDK로 실행) */
+                                cd $RADAR_HOME   # /* Claude 주석 (2026-12-08): 추가 — Log4j 로그(./logs)가 실행 위치와 상관없이 $RADAR_HOME/logs에 생기도록 */
+                                nohup "$JAVA_BIN" $RADAR_DAEMON_TYPE -jar $RADAR_HOME/$RADAR_NAME_JAR >> "$RADAR_LOGS/${RADAR_TITLE}_stdout.log" 2>&1 &   # /* Claude 주석 (2026-11-19): java → "$JAVA_BIN" (정해진 JDK로 실행) */ /* Claude 주석 (2026-12-08): 표준 출력은 _stdout.log로 분리 (Log4j 파일과 겹치지 않게) */
                                 echo "$RADAR_TITLE Process Start-up."
                         }
                         fi

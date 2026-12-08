@@ -988,7 +988,8 @@ commit: `ade302c`
 | 34 | 로그 자동 삭제 해제 (2026-12-08) | log4j2 설정 3개에서 삭제 규칙 제거, 1KB 분할 실행 시험으로 삭제 0 확인 | `2f8f2f9` |
 | 35 | 로그 무조건 보관 재확인 (2026-12-08) | 재시작 시험 통과(9000줄 모두 남음), 웹 `max-history` 주석을 삭제 금지 안내로 교체 | `738b9d9` |
 | 36 | 작업 보고서 이미지 최신화 (2026-12-08) | 로그 영구 보관 반영 | `9425b78` |
-| 37 | 웹 nohup 출력과 Log4j 파일 분리 (2026-12-08) | 스크립트 시험 FAIL 0, 로그 경로 시험 통과 | (이 commit) |
+| 37 | 웹 nohup 출력과 Log4j 파일 분리 (2026-12-08) | 스크립트 시험 FAIL 0, 로그 경로 시험 통과 | `34da3ec` |
+| 38 | Daemon nohup 출력과 Log4j 파일 분리 (2026-12-08) | 스크립트 5개, 시험 FAIL 0 | (이 commit) |
 
 ### 7.2 상세 기록
 
@@ -1334,6 +1335,16 @@ commit: `ade302c`
   - 웹 설정으로 Log4j 실행: 프레임워크 로그와 앱 로그 모두 `logs/RADAR_WEB.log`에 기록, 표준 출력 0줄
 - **바꾸지 않은 곳**: Daemon 스크립트 5개도 같은 구조다(`RDR_B.log`와 겹침). Daemon은 콘솔 출력을 꺼 두어 겹치는 양은 적다
 - **참고**: 개발 PC에서 웹을 직접 실행해도 콘솔에는 로그가 나오지 않는다. `logs/RADAR_WEB.log`를 본다
+
+#### 7.2.36 Daemon nohup 출력과 Log4j 파일 분리 (#38, 2026-12-08)
+- **사용자 요청**: "데몬 스크립트도 고쳐줘"
+- **고친 곳**: `config/RDR_process.sh`, `RDR_B`, `SDR`, `SDR_B`, `TDWR` (5개 모두 같은 변경)
+  - nohup 출력 `logs/<이름>.log` → `logs/<이름>_stdout.log` (파일마다 2곳). Log4j 파일 `logs/<이름>.log`와 더 이상 겹치지 않는다
+  - `start <이름>`에 `cd $RADAR_HOME` 추가
+  - Daemon `log4j2.yml`은 이미 콘솔 출력을 꺼 두었으므로 바꾸지 않았다. `_stdout.log`에는 Spring 시작 배너와 `System.out`·`printStackTrace` 출력만 남는다
+- **확인**
+  - `docs/verify/test_process_scripts.sh` → 6개 스크립트 FAIL 0
+  - RDR_B 스크립트를 다른 폴더에서 `start x`로 실행: `$RADAR_HOME/logs/RDR_B_stdout.log` 생성, 프로그램 작업 폴더가 `$RADAR_HOME`, 실행한 폴더에는 아무것도 생기지 않음
 
 ---
 
