@@ -35,7 +35,9 @@ Configutation:
     Root:
       level: info
       AppenderRef:
-        - ref: Console_Log # RollingFile_Appender
+        # 💡 (2026-12-08) Console_Log → RollingFile_Appender: Spring·Tomcat 등 프레임워크 로그도 날짜별 파일로 분할·영구 보관
+        #    (콘솔로 보내면 nohup 표준 출력 파일 하나에 끝없이 쌓임)
+        - ref: RollingFile_Appender
     Logger:
       - name: kr.or.kimsn.radar
         additivity: false

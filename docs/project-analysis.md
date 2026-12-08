@@ -987,7 +987,8 @@ commit: `ade302c`
 | 33 | push 상태 문구 갱신 | 문서·보고서의 "push 전" 문구 갱신 후 다시 push | `e620cae` |
 | 34 | 로그 자동 삭제 해제 (2026-12-08) | log4j2 설정 3개에서 삭제 규칙 제거, 1KB 분할 실행 시험으로 삭제 0 확인 | `2f8f2f9` |
 | 35 | 로그 무조건 보관 재확인 (2026-12-08) | 재시작 시험 통과(9000줄 모두 남음), 웹 `max-history` 주석을 삭제 금지 안내로 교체 | `738b9d9` |
-| 36 | 작업 보고서 이미지 최신화 (2026-12-08) | 로그 영구 보관 반영 | (이 commit) |
+| 36 | 작업 보고서 이미지 최신화 (2026-12-08) | 로그 영구 보관 반영 | `9425b78` |
+| 37 | 웹 nohup 출력과 Log4j 파일 분리 (2026-12-08) | 스크립트 시험 FAIL 0, 로그 경로 시험 통과 | (이 commit) |
 
 ### 7.2 상세 기록
 
@@ -1321,6 +1322,18 @@ commit: `ade302c`
   - 7. 배포 전 할 일: 로그 디스크 확인(서버 crontab·logrotate 포함) 추가
 - **만든 방법**: 7.2.28과 같다 (Windows Chrome headless, 2배 해상도). 결과 크기 2480×4740. 작업에 쓴 Windows 임시 폴더는 삭제했다
 - **확인**: 생성된 이미지를 열어 한글, 표, 새 항목, 아래 꼬리말이 잘리지 않은 것을 확인했다
+
+#### 7.2.35 웹 nohup 출력과 Log4j 파일 분리 (#37, 2026-12-08)
+- **사용자 요청**: "웹 로그도 nohup 출력 겹치는 거 고쳐줘"
+- **문제**: `config/RADAR_WEB_process.sh`가 표준 출력을 `logs/RADAR_WEB.log`로 보냈는데, 이 파일은 Log4j가 쓰고 날짜별로 이름을 바꾸는 파일과 같다. 또 웹 `log4j2.yml`의 Root가 콘솔로 출력해서 Spring·Tomcat 로그가 nohup을 거쳐 이 파일에 섞였다. Log4j가 파일 이름을 바꾼 뒤에도 nohup은 이름이 바뀐 옛 파일에 계속 썼다. `start <이름>`으로 실행하면 `cd`가 없어 Log4j 로그가 실행한 폴더의 `logs/`에 생겼다
+- **고친 곳**
+  - `config/RADAR_WEB_process.sh`: nohup 출력 → `logs/RADAR_WEB_stdout.log` (2곳), `start <이름>`에 `cd $RADAR_HOME` 추가
+  - `radar-web/src/main/resources/log4j2.yml`: Root `Console_Log` → `RollingFile_Appender` (프레임워크 로그도 날짜별로 나뉘고 영구 보관). 콘솔에는 로그가 나오지 않으므로 `_stdout.log`에는 Log4j가 시작되기 전 오류 정도만 남는다
+- **확인**
+  - `docs/verify/test_process_scripts.sh` → 6개 스크립트 FAIL 0
+  - 웹 설정으로 Log4j 실행: 프레임워크 로그와 앱 로그 모두 `logs/RADAR_WEB.log`에 기록, 표준 출력 0줄
+- **바꾸지 않은 곳**: Daemon 스크립트 5개도 같은 구조다(`RDR_B.log`와 겹침). Daemon은 콘솔 출력을 꺼 두어 겹치는 양은 적다
+- **참고**: 개발 PC에서 웹을 직접 실행해도 콘솔에는 로그가 나오지 않는다. `logs/RADAR_WEB.log`를 본다
 
 ---
 
