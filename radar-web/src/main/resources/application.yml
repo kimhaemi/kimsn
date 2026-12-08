@@ -57,7 +57,7 @@ logging:
     # file:
     #   # name: ${user.dir}/log/test.log  # 로깅 파일 위치이다.
     #   name: ./logs/radarsms.log  # 로깅 파일 위치이다.
-    #   max-history: 7 # 로그 파일 삭제 주기이다. 7일 이후 로그는 삭제한다.
+    #   # /* Claude 주석 (2026-12-08): 로그는 삭제하지 않는다 (보관 기간 설정 금지, max-history 줄 삭제). 실제 로그 설정은 log4j2.yml */
     # max-size: 10MB  # 로그 파일 하나당 최대 파일 사이즈이다.
   #   # logging.level.org.springframework.security=DEBUG
   #  로그 패턴 설정
