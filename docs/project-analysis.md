@@ -984,7 +984,8 @@ commit: `ade302c`
 | 30 | 남은 로컬 테스트 전부 진행 | 8건 완료. 업그레이드로 생긴 화면 오류 1건 발견·수정, 문서의 위험한 예시 수정 | `d15ed4c` `bb7f7cb` |
 | 31 | 작업 보고서 이미지 최신화 | 로컬 테스트 결과 반영 | `162bd45` |
 | 32 | 원격 push | `ver_java25` 36개 commit을 GitHub에 push (강제 push 아님) | — |
-| 33 | push 상태 문구 갱신 | 문서·보고서의 "push 전" 문구 갱신 후 다시 push | (이 commit) |
+| 33 | push 상태 문구 갱신 | 문서·보고서의 "push 전" 문구 갱신 후 다시 push | `e620cae` |
+| 34 | 로그 자동 삭제 해제 (2026-12-08) | log4j2 설정 3개에서 삭제 규칙 제거, 1KB 분할 실행 시험으로 삭제 0 확인 | (이 commit) |
 
 ### 7.2 상세 기록
 
@@ -1290,6 +1291,17 @@ commit: `ade302c`
 - **문구 갱신 (이 commit)**: 0.2 상태 안내, 0.4 용어(push), 8.6-8(push 완료·병합은 결정 대기), 9.2, 9.6의 "push 방식" → "병합 방식", 보고서 머리말 "(원격 push 전)" → "(원격 push 완료)"와 commit 수
 - 이 commit은 만든 뒤 같은 방법으로 다시 push한다 (2차 push)
 - 참고: 원격 저장소에는 작업 전부터 비밀번호들(S2~S4)이 올라가 있다. 이번 push로 새로 노출된 값은 없지만 교체는 여전히 필요하다
+
+#### 7.2.32 로그 자동 삭제 해제 (#34, 2026-12-08)
+- **사용자 요청**: "모든 로그는 지워지면 안돼. 모든 log4j의 설정 다 바꿔줘"
+- **원인**: 운영 서버에 한 달치 로그만 남아 있었다. 삭제 규칙의 두 조건(`IfLastModified: P14D`, `IfAccumulatedFileCount: exceeds 140`)이 AND로 묶여 있어 "14일 지남 + 최신 140개 밖"인 파일이 지워진다. 하루 4~5개(20MB 단위) 생기면 140개 ≈ 30일이 된다. 또 `max: 10`은 하루 10개를 넘으면 그날 가장 오래된 파일을 지운다
+- **고친 곳**: `Daemon/src/main/resources/log4j2.yml`, `radar-web/src/main/resources/log4j2.yml`, 루트 `log4j2.yml`(참고용)
+  - `Delete` 블록 전체 삭제
+  - `max: 10` → `fileIndex: "nomax"` (하루 파일 개수 제한 없음, 번호만 늘어남)
+  - 파일 분할(날짜별, Daemon 20MB·Web 10MB)은 그대로
+- **바꾸지 않은 곳**: `config/log4j.conf`(log4j 1.x `DailyRollingFileAppender`, 원래 삭제 기능 없음), `radar-web/src/main/resources/application.yml`의 `max-history`(주석 처리되어 동작 안 함)
+- **확인**: Daemon 설정에서 크기만 1KB로 바꿔 log4j-core 2.25.5로 3000줄 기록 → 하루 파일 272개 + 현재 파일 1개 생성, 첫 줄(`line 0`) 남아 있음, 삭제 0. YAML 3개 파싱 정상
+- **주의**: 로그가 계속 쌓이므로 서버 디스크를 주기적으로 확인한다. 서버 crontab·logrotate가 따로 지우는 경우는 이 설정으로 막을 수 없다. jar를 다시 빌드·배포해야 적용된다
 
 ---
 
